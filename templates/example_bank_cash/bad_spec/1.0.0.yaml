@@ -1,0 +1,22 @@
+id: bad_spec
+name: Invalid Spec Example
+pack: example_bank_cash
+version: "1.0.0"
+status: draft
+applies_to:
+  statement_type: bank
+reference_tables: {}
+sheets:
+  - name: Transactions
+    row_source: txns
+    columns:
+      - name: Type Label
+        type: string
+        required: true
+        mapping:
+          kind: lookup
+          table: missing_table
+          key:
+            kind: field
+            path: txn.type
+          on_miss: error

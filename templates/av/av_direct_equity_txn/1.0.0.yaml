@@ -1,0 +1,343 @@
+id: av_direct_equity_txn
+name: AV direct equity / brokerage transactions
+pack: av
+version: 1.0.0
+status: draft
+applies_to:
+  statement_type: brokerage
+  module: direct_equity
+reference_tables:
+  av_equity_txn_type_labels:
+    buy: Buy
+    sell: Sell
+    dividend: Dividend Payout
+    interest: Interest
+    fee: Fee
+    other: Other
+sheets:
+- name: de
+  columns:
+  - name: Entity name / First holder*
+    type: string
+    required: true
+    mapping:
+      kind: field
+      path: statement.export_context.entity_name
+  - name: Entity ID
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: statement.export_context.entity_id
+  - name: PAN Number
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: statement.export_context.pan_number
+  - name: Exchange *
+    type: string
+    required: true
+    mapping:
+      kind: when
+      conditions:
+      - field: txn.exchange
+        equals: OOTC
+        then:
+          kind: field
+          path: txn.exchange
+      default:
+        kind: field
+        path: statement.export_context.exchange
+  - name: ISIN *
+    type: string
+    required: true
+    mapping:
+      kind: field
+      path: txn.security_ref.isin
+  - name: Symbol
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: txn.security_ref.ticker
+  - name: CUSIP *
+    type: string
+    required: true
+    mapping:
+      kind: field
+      path: txn.security_ref.cusip
+  - name: Scrip Name
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: txn.security_ref.name
+  - name: Position Type
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: statement.export_context.position_type
+  - name: Transaction Type *
+    type: string
+    required: true
+    mapping:
+      kind: lookup
+      table: av_equity_txn_type_labels
+      key:
+        kind: field
+        path: txn.type
+      on_miss: default
+      default: Other
+  - name: Transaction Date *
+    type: date
+    required: true
+    format: '%d-%b-%Y'
+    mapping:
+      kind: field
+      path: txn.date
+  - name: Depository / Custodian Name *
+    type: string
+    required: true
+    mapping:
+      kind: field
+      path: statement.export_context.depository_name
+  - name: DP Client ID No / Custodian Account Number *
+    type: string
+    required: true
+    mapping:
+      kind: when
+      conditions:
+      - field: txn.av_dp_client_account
+        equals: x0002
+        then:
+          kind: field
+          path: txn.av_dp_client_account
+      default:
+        kind: field
+        path: statement.export_context.account_number_masked
+  - name: Currency *
+    type: string
+    required: true
+    mapping:
+      kind: field
+      path: txn.currency
+  - name: Payee/Payor/Bank Type*
+    type: string
+    required: true
+    mapping:
+      kind: field
+      path: statement.export_context.payee_bank_type
+  - name: Payee/Payor/Bank Account Name*
+    type: string
+    required: true
+    mapping:
+      kind: field
+      path: statement.export_context.payee_bank_account_name
+  - name: Payee/Payor/Bank Account Number*
+    type: string
+    required: true
+    mapping:
+      kind: field
+      path: statement.export_context.payee_bank_account_number
+  - name: Advisor
+    type: string
+    required: false
+    mapping:
+      kind: const
+      value: ''
+  - name: Arn Code
+    type: string
+    required: false
+    mapping:
+      kind: const
+      value: ''
+  - name: Quantity*
+    type: decimal
+    required: true
+    mapping:
+      kind: field
+      path: txn.quantity
+  - name: Price*
+    type: decimal
+    required: true
+    format: '0.00'
+    mapping:
+      kind: field
+      path: txn.price
+  - name: Dividend/Return of Capital per share
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Bonus Ratio 1
+    type: string
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Bonus Ratio 2
+    type: string
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Net Amount
+    type: decimal
+    required: false
+    mapping:
+      kind: arithmetic
+      op: abs
+      operands:
+      - kind: field
+        path: txn.amount
+  - name: Transfer Date
+    type: date
+    required: false
+    mapping:
+      kind: const
+      value: ''
+  - name: Transfer Price
+    type: date
+    required: false
+    mapping:
+      kind: const
+      value: ''
+  - name: Transfer Amount
+    type: date
+    required: false
+    mapping:
+      kind: const
+      value: ''
+  - name: Brokerage
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: STT charges
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Service Tax
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Transaction Charges
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Stamp Duty
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: TDS
+    type: string
+    required: false
+    mapping:
+      kind: const
+      value: ''
+  - name: Withholding Tax
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Other Charges
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: CGST
+    type: string
+    required: false
+    mapping:
+      kind: const
+      value: ''
+  - name: UTGST
+    type: string
+    required: false
+    mapping:
+      kind: const
+      value: ''
+  - name: IGST
+    type: string
+    required: false
+    mapping:
+      kind: const
+      value: ''
+  - name: SGST
+    type: string
+    required: false
+    mapping:
+      kind: const
+      value: ''
+  - name: Notes
+    type: string
+    required: false
+    mapping:
+      kind: const
+      value: ''
+  - name: Tags
+    type: string
+    required: false
+    mapping:
+      kind: const
+      value: ''
+  - name: Lot ID
+    type: string
+    required: false
+    mapping:
+      kind: const
+      value: ''
+  - name: Transaction ID
+    type: string
+    required: false
+    mapping:
+      kind: const
+      value: ''
+  - name: Transaction Qualifier
+    type: string
+    required: false
+    mapping:
+      kind: const
+      value: ''
+  - name: Specific Lot
+    type: string
+    required: false
+    mapping:
+      kind: const
+      value: ''
+  - name: Custom FX Rate
+    type: decimal
+    required: false
+    mapping:
+      kind: field
+      path: statement.export_context.custom_fx_rate
+  - name: Final Transaction Amount
+    type: decimal
+    required: false
+    mapping:
+      kind: field
+      path: txn.final_transaction_amount
+  - name: Currency Pair
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: txn.av_currency_pair
+  filter:
+    field: txn.route
+    equals: av_direct_equity_txn
+  row_source: txns

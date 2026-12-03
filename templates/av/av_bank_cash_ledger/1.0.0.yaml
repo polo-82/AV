@@ -1,0 +1,214 @@
+id: av_bank_cash_ledger
+name: AV bank/cash ledger transactions
+pack: av
+version: 1.0.0
+status: draft
+applies_to:
+  statement_type: bank
+  module: bank_cash_ledger
+reference_tables:
+  av_bank_txn_type_labels:
+    deposit: Deposit
+    withdrawal: Withdrawal
+    interest: Interest
+    fee: Fee
+    transfer_in: Transfer In
+    transfer_out: Transfer Out
+    dividend: Dividend
+    other: Other
+sheets:
+- name: bc
+  columns:
+  - name: Entity *
+    type: string
+    required: true
+    mapping:
+      kind: field
+      path: statement.export_context.entity_name
+  - name: Entity ID
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: statement.export_context.entity_id
+  - name: PAN Number
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: statement.export_context.pan_number
+  - name: Account Name *
+    type: string
+    required: true
+    mapping:
+      kind: when
+      conditions:
+      - field: txn.av_account_name
+        equals: Pershing x0002 - USD
+        then:
+          kind: field
+          path: txn.av_account_name
+      default:
+        kind: field
+        path: statement.export_context.account_display_name
+  - name: Account Number *
+    type: string
+    required: true
+    mapping:
+      kind: field
+      path: statement.export_context.account_number_masked
+  - name: Payee/Payor/Vendor Type
+    type: string
+    required: false
+    mapping:
+      kind: const
+      value: ''
+  - name: Payee/Payor/Vendor Account Name
+    type: string
+    required: false
+    mapping:
+      kind: const
+      value: ''
+  - name: Payee/Payor/Vendor Account Number
+    type: string
+    required: false
+    mapping:
+      kind: const
+      value: ''
+  - name: Type *
+    type: string
+    required: true
+    mapping:
+      kind: lookup
+      table: av_bank_txn_type_labels
+      key:
+        kind: field
+        path: txn.type
+      on_miss: default
+      default: Other
+  - name: Transaction Date*
+    type: date
+    required: true
+    format: '%d-%b-%Y'
+    mapping:
+      kind: field
+      path: txn.date
+  - name: Ledger Account Name*
+    type: string
+    required: true
+    mapping:
+      kind: when
+      conditions:
+      - field: txn.av_ledger_account_name
+        equals: Management Fees
+        then:
+          kind: field
+          path: txn.av_ledger_account_name
+      default:
+        kind: field
+        path: statement.export_context.ledger_account_name
+  - name: Ledger Account Number
+    type: string
+    required: false
+    mapping:
+      kind: when
+      conditions:
+      - field: txn.av_ledger_account_number
+        equals: xxxx0060
+        then:
+          kind: field
+          path: txn.av_ledger_account_number
+      default:
+        kind: field
+        path: statement.export_context.ledger_account_number
+  - name: Amount *
+    type: decimal
+    required: true
+    mapping:
+      kind: arithmetic
+      op: abs
+      operands:
+      - kind: field
+        path: txn.amount
+  - name: Related to Asset / Liability Position Tag
+    type: string
+    required: false
+    mapping:
+      kind: const
+      value: ''
+  - name: Status
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: statement.export_context.status
+  - name: Cleared Date
+    type: date
+    required: false
+    mapping:
+      kind: const
+      value: ''
+  - name: Notes
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: txn.description
+  - name: Memo
+    type: string
+    required: false
+    mapping:
+      kind: const
+      value: ''
+  - name: Tags
+    type: string
+    required: false
+    mapping:
+      kind: const
+      value: ''
+  - name: 'Check #'
+    type: string
+    required: false
+    mapping:
+      kind: const
+      value: ''
+  - name: Transaction ID
+    type: string
+    required: false
+    mapping:
+      kind: const
+      value: ''
+  - name: MultidistributionID
+    type: string
+    required: false
+    mapping:
+      kind: const
+      value: ''
+  - name: Income
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: statement.export_context.income_flag
+  - name: Custom FX Rate
+    type: decimal
+    required: false
+    mapping:
+      kind: field
+      path: statement.export_context.custom_fx_rate
+  - name: Final Transaction Amount
+    type: decimal
+    required: false
+    mapping:
+      kind: field
+      path: statement.export_context.final_transaction_amount
+  - name: Currency Pair
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: statement.export_context.currency_pair
+  filter:
+    field: txn.route
+    equals: av_bank_cash_ledger
+  row_source: txns

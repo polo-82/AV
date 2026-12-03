@@ -1,0 +1,33 @@
+client_id: demo_client
+entity:
+  name: Demo Entity A
+  entity_id: "1"
+  pan_number: "1"
+defaults:
+  ledger_account_name: Suspense Account
+  ledger_account_number: xxxxxxx
+  status: "C : Cleared"
+  income_flag: "NO"
+  position_type: Long
+  currency_pair: "USD : USD"
+  exchange: NYSE
+  custom_fx_rate: "0"
+  final_transaction_amount: "0"
+  managed_fund_payee_bank_type: "Asset : Bank"
+  managed_fund_payee_bank_account_name: Demo Bank
+  managed_fund_payee_bank_account_number: xxxx0001
+  managed_fund_account_number_masked: xxxx
+reference_inputs: {}
+av_snapshot:
+  reconcile_tolerance_business_days:
+    default: 3
+    he: 5
+    bc: 5
+accounts:
+  demo_bank:
+    institution: Demo
+    account_suffix: "1001"
+    statement_type: bank
+    account_display_name: Demo Checking x1001
+    account_number_masked: xxxx1001
+    depository_name: Demo Checking x1001

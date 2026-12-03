@@ -1,0 +1,231 @@
+# Layout from a sample AV pe_fund_txn upload workbook (fictional reference).
+id: av_managed_fund
+name: AV managed fund (hedge) transactions
+pack: av
+version: 1.0.0
+status: draft
+applies_to:
+  statement_type: brokerage
+  module: managed_fund
+reference_tables:
+  av_managed_fund_txn_type_labels:
+    deposit: Contribution
+    withdrawal: Distribution
+    capital_call: Capital Call
+    distribution: Distribution
+    nav: Valuation
+    commitment: Commitment
+    other: Valuation
+  av_managed_fund_flow_type_labels:
+    commitment: Commitment
+    call: Capital Call
+    distribution: Distribution
+    nav: Valuation
+sheets:
+- name: managed_fund
+  columns:
+  - name: Entity name *
+    type: string
+    required: true
+    mapping:
+      kind: field
+      path: statement.export_context.entity_name
+  - name: Entity ID
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: statement.export_context.entity_id
+  - name: PAN Number
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: statement.export_context.pan_number
+  - name: Account Name *
+    type: string
+    required: true
+    mapping:
+      kind: field
+      path: txn.av_fund_name
+  - name: Account Number *
+    type: string
+    required: true
+    mapping:
+      kind: field
+      path: statement.export_context.managed_fund_account_number_masked
+  - name: Fund House
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: txn.av_fund_house
+  - name: Fund Name *
+    type: string
+    required: true
+    mapping:
+      kind: field
+      path: txn.av_fund_name
+  - name: Payee/Payor/Bank Type
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: statement.export_context.managed_fund_payee_bank_type
+  - name: Payee/Payor/Bank Account Name
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: statement.export_context.managed_fund_payee_bank_name
+  - name: Payee/Payor/Bank Account Number
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: statement.export_context.managed_fund_payee_bank_number
+  - name: Transaction Type *
+    type: string
+    required: true
+    mapping:
+      kind: lookup
+      table: av_managed_fund_txn_type_labels
+      key:
+        kind: field
+        path: txn.type
+      on_miss: default
+      default: Valuation
+  - name: Transaction Date *
+    type: date
+    required: true
+    format: '%d-%b-%Y'
+    mapping:
+      kind: field
+      path: txn.date
+  - name: Total Amount
+    type: decimal
+    required: false
+    mapping:
+      kind: field
+      path: txn.amount
+  - name: Amount *
+    type: decimal
+    required: true
+    mapping:
+      kind: field
+      path: txn.amount
+  - name: Realised Gain
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Dividends
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Gross Interest
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Other Income
+    type: string
+    required: false
+    mapping:
+      kind: const
+      value: ''
+  - name: Realised (Loss)
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Operating Expense
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Partnership Expense
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: One Time / Set Up Fee
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Management Fees
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Carried Interest / Profit Share
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Other Charges
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Currency*
+    type: string
+    required: true
+    mapping:
+      kind: field
+      path: txn.currency
+  - name: TDS
+    type: string
+    required: false
+    mapping:
+      kind: const
+      value: ''
+  - name: Notes
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: txn.description
+  - name: Tags
+    type: string
+    required: false
+    mapping:
+      kind: const
+      value: ''
+  - name: Custom FX Rate
+    type: decimal
+    required: false
+    mapping:
+      kind: field
+      path: statement.export_context.custom_fx_rate
+  - name: Final Transaction Amount
+    type: decimal
+    required: false
+    mapping:
+      kind: field
+      path: statement.export_context.final_transaction_amount
+  - name: Currency Pair
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: statement.export_context.currency_pair
+  filter:
+    field: txn.route
+    equals: av_managed_fund
+  row_source: txns
+imported_from: pe_fund_txn_upload_598e1afa.xls
+imported_at: '2026-11-20T09:09:45.444173+00:00'
+imported_sha256: 598e1afa112e4f8f407a1e98ea1b43e48a28fb3db94b213e64aa6aa8535c46bf

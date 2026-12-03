@@ -1,0 +1,53 @@
+{
+  "id": "stmt-demo-broker-001",
+  "source_file": "synthetic/demo_broker_q1.pdf",
+  "source_sha256": "1111222233334444555566667777888899990000aaaabbbbccccddddeeeeffff",
+  "institution": "Demo Brokerage LLC",
+  "account_ref": "DEMO-BRK-0091",
+  "statement_type": "brokerage",
+  "period_start": "2024-03-01",
+  "period_end": "2024-03-31",
+  "currency": "USD",
+  "reported_totals": {
+    "total_market_value": "15250.00",
+    "row_counts": {
+      "holdings": 2,
+      "txns": 1
+    }
+  },
+  "pages": {
+    "txns": [
+      {
+        "date": "2024-03-12",
+        "type": "dividend",
+        "description": "SYNTHETIC DIV - DEMO ETF",
+        "amount": "125.00",
+        "currency": "USD",
+        "security_ref": { "name": "Demo ETF Trust", "ticker": "DMETF" },
+        "source_ref": { "page": 5, "snippet": "DIV 125" }
+      }
+    ],
+    "holdings": [
+      {
+        "security_ref": { "name": "Demo ETF Trust", "ticker": "DMETF" },
+        "quantity": "100",
+        "price": "100.00",
+        "market_value": "10000.00",
+        "cost_basis": "9500.00",
+        "as_of": "2024-03-31",
+        "source_ref": { "page": 6, "snippet": "DMETF 100 sh" }
+      },
+      {
+        "security_ref": { "name": "Demo Growth Inc", "ticker": "DMGRW" },
+        "quantity": "50",
+        "price": "105.00",
+        "market_value": "5250.00",
+        "cost_basis": "5000.00",
+        "as_of": "2024-03-31",
+        "source_ref": { "page": 6, "snippet": "DMGRW 50 sh" }
+      }
+    ],
+    "tax_lots": [],
+    "fund_flows": []
+  }
+}

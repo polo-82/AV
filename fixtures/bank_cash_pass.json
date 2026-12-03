@@ -1,0 +1,63 @@
+{
+  "id": "stmt-demo-bank-001",
+  "source_file": "synthetic/demo_bank_jan2024.pdf",
+  "source_sha256": "a1b2c3d4e5f6789012345678901234567890abcdef1234567890abcdef123456",
+  "institution": "Demo Community Bank",
+  "account_ref": "DEMO-CHK-8842",
+  "statement_type": "bank",
+  "period_start": "2024-01-01",
+  "period_end": "2024-01-31",
+  "currency": "USD",
+  "reported_totals": {
+    "opening_balance": "10000.00",
+    "closing_balance": "10550.00",
+    "txn_type_totals": {
+      "deposit": "2000.00",
+      "interest": "50.00",
+      "fee": "-25.00",
+      "withdrawal": "-1475.00"
+    },
+    "row_counts": {
+      "txns": 4
+    }
+  },
+  "pages": {
+    "txns": [
+      {
+        "date": "2024-01-05",
+        "type": "deposit",
+        "description": "SYNTHETIC payroll deposit",
+        "amount": "2000.00",
+        "currency": "USD",
+        "source_ref": { "page": 2, "snippet": "DEPOSIT 2000.00" }
+      },
+      {
+        "date": "2024-01-15",
+        "type": "withdrawal",
+        "description": "SYNTHETIC rent payment",
+        "amount": "-1475.00",
+        "currency": "USD",
+        "source_ref": { "page": 3, "snippet": "WITHDRAWAL 1475.00" }
+      },
+      {
+        "date": "2024-01-28",
+        "type": "interest",
+        "description": "SYNTHETIC interest earned",
+        "amount": "50.00",
+        "currency": "USD",
+        "source_ref": { "page": 4, "snippet": "INTEREST 50.00" }
+      },
+      {
+        "date": "2024-01-30",
+        "type": "fee",
+        "description": "SYNTHETIC monthly fee",
+        "amount": "-25.00",
+        "currency": "USD",
+        "source_ref": { "page": 4, "snippet": "FEE 25.00" }
+      }
+    ],
+    "holdings": [],
+    "tax_lots": [],
+    "fund_flows": []
+  }
+}

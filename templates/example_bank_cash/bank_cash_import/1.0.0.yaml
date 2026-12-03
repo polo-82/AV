@@ -1,0 +1,64 @@
+id: bank_cash_import
+name: Example Bank Cash Import
+pack: example_bank_cash
+version: "1.0.0"
+status: published
+approved_by: LKH
+approved_at: "2026-01-15T10:00:00+00:00"
+applies_to:
+  statement_type: bank
+reference_tables:
+  txn_type_labels:
+    deposit: Credit
+    withdrawal: Debit
+    interest: Credit
+    fee: Debit
+    transfer_in: Credit
+    transfer_out: Debit
+    other: Other
+sheets:
+  - name: Transactions
+    row_source: txns
+    columns:
+      - name: Date
+        type: date
+        required: true
+        format: "%Y-%m-%d"
+        mapping:
+          kind: field
+          path: txn.date
+      - name: Description
+        type: string
+        required: true
+        mapping:
+          kind: field
+          path: txn.description
+      - name: Transaction Type
+        type: string
+        required: true
+        mapping:
+          kind: lookup
+          table: txn_type_labels
+          key:
+            kind: field
+            path: txn.type
+          on_miss: error
+      - name: Amount
+        type: decimal
+        required: true
+        format: "0.00"
+        mapping:
+          kind: field
+          path: txn.amount
+      - name: Currency
+        type: string
+        required: true
+        mapping:
+          kind: field
+          path: txn.currency
+      - name: Account
+        type: string
+        required: true
+        mapping:
+          kind: field
+          path: statement.account_ref

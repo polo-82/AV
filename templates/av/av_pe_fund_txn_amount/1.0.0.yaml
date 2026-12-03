@@ -1,0 +1,276 @@
+id: av_pe_fund_txn_amount
+name: AV PE fund transactions (amount)
+pack: av
+version: 1.0.0
+status: draft
+applies_to:
+  statement_type: pe
+  module: pe_fund_amount
+reference_tables:
+  av_pe_fund_txn_type_labels:
+    commitment: Commitment
+    call: Capital Call
+    distribution: Distribution
+    nav: Valuation
+sheets:
+- name: AV_Equity
+  columns:
+  - name: Entity Name *
+    type: string
+    required: true
+    mapping:
+      kind: field
+      path: statement.export_context.entity_name
+  - name: Entity ID
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: statement.export_context.entity_id
+  - name: PAN Number
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: statement.export_context.pan_number
+  - name: Account Name *
+    type: string
+    required: true
+    mapping:
+      kind: field
+      path: statement.export_context.account_display_name
+  - name: Account Number *
+    type: string
+    required: true
+    mapping:
+      kind: field
+      path: statement.export_context.account_number_masked
+  - name: Fund House
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: fund_flow.fund_house
+  - name: Fund Name *
+    type: string
+    required: true
+    mapping:
+      kind: field
+      path: fund_flow.fund_ref
+  - name: Payee/Payor/Bank Type
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: statement.export_context.managed_fund_payee_bank_type
+  - name: Payee/Payor/Bank Account Name
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: statement.export_context.managed_fund_payee_bank_account_name
+  - name: Payee/Payor/Bank Account Number
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: statement.export_context.managed_fund_payee_bank_account_number
+  - name: Transaction Type *
+    type: string
+    required: true
+    mapping:
+      kind: lookup
+      table: av_pe_fund_txn_type_labels
+      key:
+        kind: field
+        path: fund_flow.flow_type
+      on_miss: default
+      default: Valuation
+  - name: Transaction Date *
+    type: date
+    required: true
+    format: '%d-%b-%Y'
+    mapping:
+      kind: field
+      path: fund_flow.date
+  - name: Amount *
+    type: decimal
+    required: true
+    mapping:
+      kind: field
+      path: fund_flow.amount
+  - name: Gain Upon Distribution
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Dividends
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Interest
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Tax W/H on Distribution
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Capitalize Tax W/H on Distribution
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: TDS
+    type: string
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Other Income
+    type: string
+    required: false
+    mapping:
+      kind: const
+      value: ''
+  - name: Loss Upon Distribution
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Operating Expense
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Capitalize Operating Expense
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Partnership Expense
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Capitalize Partnership Expense
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: One Time / Set Up Fee
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Capitalize One Time / Set Up Fee
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Other Charges
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Capitalize Other Charges
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Management Fees
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Capitalize Management Fees
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Carried Interest / Profit Share
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Capitalize Carried Interest / Profit Share
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Catchup / Hurdle Rate
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Capitalize Catchup / Hurdle Rate
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Currency*
+    type: string
+    required: true
+    mapping:
+      kind: field
+      path: fund_flow.currency
+  - name: Notes
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: fund_flow.notes
+  - name: Tags
+    type: string
+    required: false
+    mapping:
+      kind: const
+      value: ''
+  - name: Custom FX Rate
+    type: decimal
+    required: false
+    mapping:
+      kind: field
+      path: statement.export_context.custom_fx_rate
+  - name: Final Transaction Amount
+    type: decimal
+    required: false
+    mapping:
+      kind: field
+      path: statement.export_context.final_transaction_amount
+  - name: Currency Pair
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: statement.export_context.currency_pair
+  filter:
+    field: fund_flow.export_route
+    equals: av_pe_fund_txn_amount
+  row_source: fund_flows
+imported_from: pe_fund_txn_amount_8075c446.xls
+imported_at: '2026-11-20T09:09:45.047053+00:00'
+imported_sha256: 8075c4468b90078805fe63fe36fcd14bb6ca06943d70a7681e6c813faa413674

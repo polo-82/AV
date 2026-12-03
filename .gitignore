@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.py[cod]
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+/runs/
+.statement_cache/
+.statement_app_runs/
+clients/*/reference/av_snapshot/

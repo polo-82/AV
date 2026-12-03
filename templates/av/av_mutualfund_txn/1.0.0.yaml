@@ -1,0 +1,273 @@
+id: av_mutualfund_txn
+name: AV mutual fund transactions
+pack: av
+version: 1.0.0
+status: draft
+applies_to:
+  statement_type: brokerage
+  module: mutualfund
+reference_tables: {}
+sheets:
+- name: AV_Mutualfund
+  columns:
+  - name: MF_NAME *
+    type: string
+    required: true
+    mapping:
+      kind: field
+      path: statement.export_context.account_display_name
+  - name: INVESTOR_NAME *
+    type: string
+    required: true
+    mapping:
+      kind: field
+      path: statement.export_context.entity_name
+  - name: Entity ID
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: statement.export_context.entity_id
+  - name: PAN_NUMBER
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: statement.export_context.pan_number
+  - name: FOLIO_NUMBER *
+    type: string
+    required: true
+    mapping:
+      kind: field
+      path: statement.export_context.account_number_masked
+  - name: CURRENCY *
+    type: string
+    required: true
+    mapping:
+      kind: field
+      path: txn.currency
+  - name: PRODUCT_CODE
+    type: string
+    required: false
+    mapping:
+      kind: const
+      value: ''
+  - name: ISIN
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: txn.security_ref.isin
+  - name: SYMBOL
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: txn.security_ref.symbol
+  - name: CUSIP
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: txn.security_ref.cusip
+  - name: SCHEME_NAME
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: txn.security_ref.name
+  - name: TRADE_DATE *
+    type: date
+    required: true
+    format: '%d-%b-%Y'
+    mapping:
+      kind: field
+      path: txn.date
+  - name: TRANSACTION_TYPE *
+    type: string
+    required: true
+    mapping:
+      kind: when
+      conditions:
+      - field: txn.activity_class
+        equals: money_market_dividend_reinvest
+        then:
+          kind: const
+          value: Dividend Reinvestment
+      - field: txn.type
+        equals: withdrawal
+        then:
+          kind: const
+          value: Redemption
+      default:
+        kind: const
+        value: Purchase
+  - name: DIVIDEND_RATE *
+    type: decimal
+    required: true
+    mapping:
+      kind: const
+      value: '0'
+  - name: AMOUNT *
+    type: decimal
+    required: true
+    mapping:
+      kind: field
+      path: txn.amount
+  - name: Transfer Date
+    type: date
+    required: false
+    mapping:
+      kind: const
+      value: ''
+  - name: Transfer Price
+    type: date
+    required: false
+    mapping:
+      kind: const
+      value: ''
+  - name: Transfer Amount
+    type: date
+    required: false
+    mapping:
+      kind: const
+      value: ''
+  - name: UNITS *
+    type: decimal
+    required: true
+    mapping:
+      kind: field
+      path: txn.quantity
+  - name: PRICE *
+    type: decimal
+    required: true
+    mapping:
+      kind: field
+      path: txn.price
+  - name: ADVISOR
+    type: string
+    required: false
+    mapping:
+      kind: const
+      value: ''
+  - name: Arn Code
+    type: string
+    required: false
+    mapping:
+      kind: const
+      value: ''
+  - name: Payee/Payor/Bank Type
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: statement.export_context.payee_bank_type
+  - name: Payee/Payor/Bank Account Name
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: statement.export_context.payee_bank_account_name
+  - name: Payee/Payor/Bank Account Number
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: statement.export_context.payee_bank_account_number
+  - name: Brokerage
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: STT Charges
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Service Tax
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Transaction Charges
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Stamp Duty
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Other Charges
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: TDS
+    type: string
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Notes
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: txn.description
+  - name: Tags
+    type: string
+    required: false
+    mapping:
+      kind: const
+      value: ''
+  - name: Transaction ID
+    type: string
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Transaction Qualifier
+    type: string
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Specific lot
+    type: string
+    required: false
+    mapping:
+      kind: const
+      value: ''
+  - name: Custom FX Rate
+    type: decimal
+    required: false
+    mapping:
+      kind: field
+      path: statement.export_context.custom_fx_rate
+  - name: Final Transaction Amount
+    type: decimal
+    required: false
+    mapping:
+      kind: field
+      path: statement.export_context.final_transaction_amount
+  - name: Currency Pair
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: statement.export_context.currency_pair
+  filter:
+    field: txn.route
+    equals: av_mutualfund_txn
+  row_source: txns
+imported_from: mutualfund_txn_2ed361fe.xls
+imported_at: '2026-11-20T09:09:44.836775+00:00'
+imported_sha256: 2ed361fee58b9901f98453472f7ab9b56a5960c11d64750161f48ebc3e5ec115

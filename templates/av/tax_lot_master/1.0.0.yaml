@@ -1,0 +1,374 @@
+id: tax_lot_master
+name: Asset Vantage Tax Lot Master
+pack: av
+version: 1.0.0
+status: published
+approved_by: LKH
+approved_at: '2026-11-04T00:00:00+00:00'
+applies_to:
+  statement_type: tax_lot
+sheets:
+- name: Tax Lots
+  row_source: tax_lot_details
+  columns:
+  - name: Source File
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: lot.source_file
+  - name: Source Row
+    type: decimal
+    required: false
+    mapping:
+      kind: field
+      path: lot.source_row
+    format: full
+  - name: Account
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: lot.account
+  - name: Sub-Acct
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: lot.sub_acct
+  - name: Account Name
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: lot.account_name
+  - name: As-Of Date
+    type: date
+    required: false
+    mapping:
+      kind: field
+      path: lot.as_of_date
+  - name: Security ID (CUSIP/Key)
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: lot.security_id
+  - name: SEDOL
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: lot.sedol
+  - name: ISIN
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: lot.isin
+  - name: Ticker
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: lot.ticker
+  - name: Description
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: lot.description
+  - name: Category
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: lot.category
+  - name: Asset Class
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: lot.asset_class
+  - name: Sub-Class
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: lot.sub_class
+  - name: Industry Code
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: lot.industry_code
+  - name: Base Ccy
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: lot.base_ccy
+  - name: Local Ccy
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: lot.local_ccy
+  - name: Price Date
+    type: date
+    required: false
+    mapping:
+      kind: field
+      path: lot.price_date
+  - name: Price (Base)
+    type: decimal
+    required: false
+    mapping:
+      kind: field
+      path: lot.price_base
+    format: full
+  - name: Price (Local)
+    type: decimal
+    required: false
+    mapping:
+      kind: field
+      path: lot.price_local
+    format: full
+  - name: FX Rate (Local->Base)
+    type: decimal
+    required: false
+    mapping:
+      kind: field
+      path: lot.fx_rate
+    format: full
+  - name: Location
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: lot.location
+  - name: Trade Date
+    type: date
+    required: false
+    mapping:
+      kind: field
+      path: lot.trade_date
+  - name: Settle Date
+    type: date
+    required: false
+    mapping:
+      kind: field
+      path: lot.settle_date
+  - name: Quantity
+    type: decimal
+    required: false
+    mapping:
+      kind: field
+      path: lot.quantity
+    format: full
+  - name: Cost (Base)
+    type: decimal
+    required: false
+    mapping:
+      kind: field
+      path: lot.cost_base
+    format: full
+  - name: Cost (Local)
+    type: decimal
+    required: false
+    mapping:
+      kind: field
+      path: lot.cost_local
+    format: full
+  - name: Market Value (Base)
+    type: decimal
+    required: false
+    mapping:
+      kind: field
+      path: lot.market_value_base
+    format: full
+  - name: Market Value (Local)
+    type: decimal
+    required: false
+    mapping:
+      kind: field
+      path: lot.market_value_local
+    format: full
+  - name: ST Unreal G/L (Base)
+    type: decimal
+    required: false
+    mapping:
+      kind: field
+      path: lot.st_unreal_gl_base
+    format: full
+  - name: ST Unreal G/L (Local)
+    type: decimal
+    required: false
+    mapping:
+      kind: field
+      path: lot.st_unreal_gl_local
+    format: full
+  - name: LT Unreal G/L (Base)
+    type: decimal
+    required: false
+    mapping:
+      kind: field
+      path: lot.lt_unreal_gl_base
+    format: full
+  - name: LT Unreal G/L (Local)
+    type: decimal
+    required: false
+    mapping:
+      kind: field
+      path: lot.lt_unreal_gl_local
+    format: full
+  - name: Unreal G/L Total (Base)
+    type: decimal
+    required: false
+    mapping:
+      kind: field
+      path: lot.unreal_gl_total_base
+    format: full
+  - name: Unreal G/L Total (Local)
+    type: decimal
+    required: false
+    mapping:
+      kind: field
+      path: lot.unreal_gl_total_local
+    format: full
+  - name: G/L Diff (Base)
+    type: decimal
+    required: false
+    mapping:
+      kind: field
+      path: lot.gl_diff_base
+    format: full
+  - name: G/L Diff (Local)
+    type: decimal
+    required: false
+    mapping:
+      kind: field
+      path: lot.gl_diff_local
+    format: full
+  - name: Unit Cost (Base)
+    type: decimal
+    required: false
+    mapping:
+      kind: field
+      path: lot.unit_cost_base
+    format: full
+  - name: Unit Cost (Local)
+    type: decimal
+    required: false
+    mapping:
+      kind: field
+      path: lot.unit_cost_local
+    format: full
+  - name: Alt Cost F53 (Base)
+    type: decimal
+    required: false
+    mapping:
+      kind: field
+      path: lot.alt_cost_f53_base
+    format: full
+  - name: Alt Cost F54 (Local)
+    type: decimal
+    required: false
+    mapping:
+      kind: field
+      path: lot.alt_cost_f54_local
+    format: full
+  - name: Amt F43
+    type: decimal
+    required: false
+    mapping:
+      kind: field
+      path: lot.amt_f43
+    format: full
+  - name: Amt F44
+    type: decimal
+    required: false
+    mapping:
+      kind: field
+      path: lot.amt_f44
+    format: full
+  - name: F42 Date
+    type: date
+    required: false
+    mapping:
+      kind: field
+      path: lot.f42_date
+  - name: F45 Flag
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: lot.f45_flag
+  - name: F47 Code
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: lot.f47_code
+  - name: F48 Qty-like
+    type: decimal
+    required: false
+    mapping:
+      kind: field
+      path: lot.f48_qty_like
+    format: full
+  - name: F49 U/C
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: lot.f49_uc
+  - name: F55 Flag
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: lot.f55_flag
+  - name: F57 Related ID
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: lot.f57_related_id
+  - name: AV Status
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: lot.av_status
+  - name: AV Match Method
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: lot.av_match_method
+  - name: AV File
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: lot.av_file
+  - name: AV Row
+    type: decimal
+    required: false
+    mapping:
+      kind: field
+      path: lot.av_row
+    format: full
+  - name: AV Name
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: lot.av_name
+  - name: Notes
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: lot.notes

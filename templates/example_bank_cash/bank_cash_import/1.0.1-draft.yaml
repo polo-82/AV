@@ -1,0 +1,26 @@
+id: bank_cash_import
+name: Example Bank Cash Import (draft)
+pack: example_bank_cash
+version: "1.0.1-draft"
+status: draft
+applies_to:
+  statement_type: bank
+reference_tables:
+  txn_type_labels:
+    deposit: Credit
+sheets:
+  - name: Transactions
+    row_source: txns
+    columns:
+      - name: Date
+        type: date
+        required: true
+        mapping:
+          kind: field
+          path: txn.date
+      - name: Amount
+        type: decimal
+        required: true
+        mapping:
+          kind: field
+          path: txn.amount

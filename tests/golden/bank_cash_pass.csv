@@ -1,0 +1,5 @@
+Date,Description,Transaction Type,Amount,Currency,Account
+2024-01-05,SYNTHETIC payroll deposit,Credit,2000.00,USD,DEMO-CHK-8842
+2024-01-15,SYNTHETIC rent payment,Debit,-1475.00,USD,DEMO-CHK-8842
+2024-01-28,SYNTHETIC interest earned,Credit,50.00,USD,DEMO-CHK-8842
+2024-01-30,SYNTHETIC monthly fee,Debit,-25.00,USD,DEMO-CHK-8842

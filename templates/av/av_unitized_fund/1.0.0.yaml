@@ -1,0 +1,237 @@
+id: av_unitized_fund
+name: AV unitized fund transactions
+pack: av
+version: 1.0.0
+status: draft
+applies_to:
+  statement_type: brokerage
+  module: unitized_fund
+reference_tables:
+  av_unitized_txn_type_labels:
+    deposit: Contribution
+    withdrawal: Withdrawal
+    dividend: Contribution
+    interest: Income
+    other: Contribution
+sheets:
+- name: he
+  columns:
+  - name: Entity Name *
+    type: string
+    required: true
+    mapping:
+      kind: field
+      path: statement.export_context.entity_name
+  - name: Entity ID
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: statement.export_context.entity_id
+  - name: PAN Number
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: statement.export_context.pan_number
+  - name: Account Name*
+    type: string
+    required: true
+    mapping:
+      kind: field
+      path: statement.export_context.account_display_name
+  - name: Account Number *
+    type: string
+    required: true
+    mapping:
+      kind: field
+      path: statement.export_context.account_number_masked
+  - name: Fund House
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: txn.av_fund_house
+  - name: Fund Name *
+    type: string
+    required: true
+    mapping:
+      kind: field
+      path: txn.av_fund_name
+  - name: Payee/Payor/Bank Type
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: statement.export_context.payee_bank_type
+  - name: Payee/Payor/Bank Account Name
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: statement.export_context.payee_bank_account_name
+  - name: Payee/Payor/Bank Account Number
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: statement.export_context.payee_bank_account_number
+  - name: Transaction Type *
+    type: string
+    required: true
+    mapping:
+      kind: lookup
+      table: av_unitized_txn_type_labels
+      key:
+        kind: field
+        path: txn.type
+      on_miss: default
+      default: Contribution
+  - name: Transaction Date *
+    type: date
+    required: true
+    format: '%d-%b-%Y'
+    mapping:
+      kind: field
+      path: txn.date
+  - name: Quantity*
+    type: decimal
+    required: true
+    mapping:
+      kind: field
+      path: txn.quantity
+  - name: Price*
+    type: decimal
+    required: true
+    mapping:
+      kind: field
+      path: txn.price
+  - name: Amount *
+    type: decimal
+    required: true
+    mapping:
+      kind: field
+      path: txn.amount
+  - name: Realised Gain
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Dividends
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Gross Interest
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Other Income
+    type: string
+    required: false
+    mapping:
+      kind: const
+      value: ''
+  - name: Realised (Loss)
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Operating Expense
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Partnership Expense
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Carried Interest / Profit Share
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: One Time / Set Up Fee
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Management Fees
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Other charges
+    type: decimal
+    required: false
+    mapping:
+      kind: const
+      value: '0'
+  - name: Currency*
+    type: string
+    required: true
+    mapping:
+      kind: field
+      path: txn.currency
+  - name: TDS
+    type: string
+    required: false
+    mapping:
+      kind: const
+      value: ''
+  - name: Notes
+    type: string
+    required: false
+    mapping:
+      kind: field
+      path: txn.description
+  - name: Tags
+    type: string
+    required: false
+    mapping:
+      kind: const
+      value: ''
+  - name: Custom FX Rate
+    type: decimal
+    required: false
+    mapping:
+      kind: field
+      path: statement.export_context.custom_fx_rate
+  - name: Final Transaction Amount
+    type: decimal
+    required: false
+    mapping:
+      kind: field
+      path: statement.export_context.final_transaction_amount
+  - name: Currency Pair
+    type: string
+    required: false
+    mapping:
+      kind: when
+      conditions:
+      - field: statement.export_context.currency_pair
+        equals: ''
+        then:
+          kind: const
+          value: ''
+      default:
+        kind: field
+        path: statement.export_context.currency_pair
+  filter:
+    field: txn.route
+    equals: av_unitized_fund
+  row_source: txns
+imported_from: pe_fund_txn_units_13add47d.xls
+imported_at: '2026-11-20T09:09:45.245672+00:00'
+imported_sha256: 13add47d9b493d491c9985774ec23d19d8b46421a101223689cb864dad5930b3

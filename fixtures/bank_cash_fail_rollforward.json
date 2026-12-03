@@ -1,0 +1,44 @@
+{
+  "id": "stmt-demo-bank-002",
+  "source_file": "synthetic/demo_bank_bad_tieout.pdf",
+  "source_sha256": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef",
+  "institution": "Demo Community Bank",
+  "account_ref": "DEMO-CHK-8842",
+  "statement_type": "bank",
+  "period_start": "2024-02-01",
+  "period_end": "2024-02-29",
+  "currency": "USD",
+  "reported_totals": {
+    "opening_balance": "5000.00",
+    "closing_balance": "9999.00",
+    "txn_type_totals": {
+      "deposit": "1000.00"
+    },
+    "row_counts": {
+      "txns": 1
+    }
+  },
+  "pages": {
+    "txns": [
+      {
+        "date": "2024-02-10",
+        "type": "deposit",
+        "description": "SYNTHETIC deposit",
+        "amount": "1000.00",
+        "currency": "USD",
+        "source_ref": { "page": 1, "line_index": 12, "snippet": "DEPOSIT" }
+      },
+      {
+        "date": "2024-02-10",
+        "type": "deposit",
+        "description": "SYNTHETIC deposit",
+        "amount": "1000.00",
+        "currency": "USD",
+        "source_ref": { "page": 1, "line_index": 12, "snippet": "DEPOSIT dup" }
+      }
+    ],
+    "holdings": [],
+    "tax_lots": [],
+    "fund_flows": []
+  }
+}

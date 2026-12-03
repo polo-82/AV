@@ -1,0 +1,38 @@
+client_id: generic
+entity:
+  name: "Statement Upload"
+  entity_id: "0"
+  pan_number: ""
+defaults:
+  ledger_account_name: Suspense Account
+  ledger_account_number: xxxxxxx
+  status: "C : Cleared"
+  income_flag: "NO"
+  position_type: Long
+  currency_pair: "USD : USD"
+  exchange: NYSE
+  custom_fx_rate: "0"
+  final_transaction_amount: "0"
+reference_inputs: {}
+accounts:
+  pershing_acct_a:
+    institution: Pershing
+    account_suffix: "0001"
+    statement_type: brokerage
+    account_display_name: Pershing brokerage x0001
+    account_number_masked: xxxx0001
+    depository_name: Pershing x0001 - USD
+  pershing_acct_b:
+    institution: Pershing
+    account_suffix: "0002"
+    statement_type: brokerage
+    account_display_name: Pershing brokerage x0002
+    account_number_masked: xxxx0002
+    depository_name: Pershing x0002 - USD
+  default_bank:
+    institution: JPMorgan
+    account_suffix: "1001"
+    statement_type: bank
+    account_display_name: Demo Checking x1001
+    account_number_masked: xxxx1001
+    depository_name: Demo Checking x1001

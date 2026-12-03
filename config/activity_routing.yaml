@@ -1,0 +1,74 @@
+# Export routing by activity class → AV template id. Clients may override in config.yaml.
+routes:
+  public_equity: av_direct_equity_txn
+  money_market_fund: av_mutualfund_txn
+  hedge_fund: av_managed_fund
+  bank_sweep: av_unitized_fund
+  sweep_fund_income: av_unitized_fund
+  sweep_interest_reinvest: av_unitized_fund
+  money_market_dividend_reinvest: av_mutualfund_txn
+  fixed_income: av_fixed_income_txn
+  private_equity_flow: av_pe_fund_txn_amount
+  management_fee: av_bank_cash_ledger
+  advisory_fee: av_bank_cash_ledger
+  interest_income: av_bank_cash_ledger
+  cash_transfer: av_bank_cash_ledger
+  trade_settlement: ""
+  unclassified_cash: ""
+patterns:
+  - activity_class: trade_settlement
+    match_any:
+      - BIC CODE
+      - AVERAGE UNIT PRICE
+  # Sweep interest/dividends credited or reinvested into the sweep vehicle → he (before cash interest).
+  - activity_class: sweep_interest_reinvest
+    match_any:
+      - INTEREST CREDITED
+      - INCOME REINVEST
+      - DEPOSITS INTEREST REINVESTED
+      - INTEREST REINVESTED
+  # Cash interest only → bc (LKH 2026-11-21 refined).
+  - activity_class: interest_income
+    match_any:
+      - DEPOSITS INTEREST RECEIVED
+      - DEPOSITS INTEREST CREDITED
+      - INSURED DEPOSITS INTEREST
+      - INTEREST ON FREE CREDIT
+      - INTEREST PAYMENT
+  - activity_class: bank_sweep
+    match_any:
+      - FDIC ELIGIBLE BANK
+      - FDIC INSURED BANK
+      - INSURED DEPOSIT
+      - ELIGIBLE BANK DEPOSIT
+      - BNY INSURED DEPOSITS
+  - activity_class: management_fee
+    match_any:
+      - MANAGEMENT FEE
+  - activity_class: advisory_fee
+    match_any:
+      - ADVISORY FEE
+  - activity_class: cash_transfer
+    match_any:
+      - WIRE TRANSFER
+      - FEDWIRE
+      - ACH TRANSFER
+      - EFT CREDIT
+      - EFT DEBIT
+  - activity_class: sweep_fund_income
+    match_any:
+      - MONEY MARKET FUND
+  - activity_class: money_market_fund
+    match_any:
+      - MONEY MARKET
+      - MONEY MKT
+  # FI/PE patterns (after sweep/trade rules); muni substitute only.
+  - activity_class: fixed_income
+    match_any:
+      - SUBSTITUTE PAYMENT ON MUNICIPAL BOND INTEREST
+  - activity_class: private_equity_flow
+    match_any:
+      - CAPITAL CALL
+      - PARTNERSHIP CAPITAL CALL
+      - LP DISTRIBUTION
+      - PARTNERSHIP DISTRIBUTION
