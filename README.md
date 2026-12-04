@@ -14,6 +14,7 @@ uv run statement-app
 
 ## Documentation
 
+- [docs/HANDOVER.md](docs/HANDOVER.md) — one-page operator handover
 - [docs/GUIDE.md](docs/GUIDE.md) — orientation for this public tree
 - [docs/app_design.md](docs/app_design.md) — statement vs tax-lot flows
 
