@@ -140,6 +140,15 @@ def build_tax_lot_tieout(statement: Statement) -> TaxLotTieOutReport:
                     res,
                 )
             )
+        else:
+            lines.append(
+                TaxLotTieOutLine(
+                    "Sum lot Gain/Loss vs banner Net Unrealized",
+                    str(sum_gl),
+                    "MISSING",
+                    Decimal("0"),
+                )
+            )
         st_gain = sum(
             (lot.unreal_gl_total_base for lot in lots if lot.unreal_gl_total_base > 0 and _short_term(lot.f49_uc)),
             start=Decimal("0"),
@@ -214,20 +223,33 @@ def build_tax_lot_tieout(statement: Statement) -> TaxLotTieOutReport:
         )
 
     reported = statement.reported_totals.total_market_value
-    residual = None
-    if reported is not None:
-        residual = lot_mv_sum - reported
+    if reported is None:
+        lines.append(
+            TaxLotTieOutLine(
+                "Sum lot market values (base)",
+                str(lot_mv_sum),
+                "MISSING",
+                Decimal("0"),
+            )
+        )
+        return TaxLotTieOutReport(
+            lines=tuple(lines),
+            worst_residual=Decimal("0"),
+            lots_market_value_sum=lot_mv_sum,
+            source_reported_total_mv=None,
+        )
+    residual = lot_mv_sum - reported
     lines.append(
         TaxLotTieOutLine(
             "Sum lot market values (base)",
             str(lot_mv_sum),
-            str(reported) if reported is not None else "N/A",
-            residual or Decimal("0"),
+            str(reported),
+            residual,
         )
     )
     return TaxLotTieOutReport(
         lines=tuple(lines),
-        worst_residual=abs(residual) if residual is not None else _worst(lines),
+        worst_residual=abs(residual),
         lots_market_value_sum=lot_mv_sum,
         source_reported_total_mv=reported,
     )

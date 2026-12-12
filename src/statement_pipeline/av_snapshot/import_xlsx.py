@@ -10,7 +10,11 @@ from typing import Any, cast
 from openpyxl import load_workbook
 
 from statement_pipeline.av_snapshot.detect import detect_module
-from statement_pipeline.av_snapshot.headers import validate_headers
+from statement_pipeline.av_snapshot.headers import (
+    module_template,
+    validate_headers,
+    validate_row_cells,
+)
 from statement_pipeline.av_snapshot.models import (
     AvModule,
     AvSnapshot,
@@ -55,19 +59,28 @@ def import_workbook(
     module = detect_module(path, sheet_names, av_settings)
     sheet = sheet_names[0]
     headers, raw_rows = _read_sheet_rows(path, sheet)
-    validate_headers(module, headers, source_file=path.name)
+    validate_headers(module, headers, source_file=path.name, sheet=sheet)
+    template_id, template_sheet = module_template(module)
     txns: list[AvTransaction] = []
+    seen_in_file: set[str] = set()
     for row_no, row in enumerate(raw_rows, start=2):
+        validate_row_cells(module, row, source_file=path.name, sheet=sheet, row_no=row_no)
         txn = row_to_av_transaction(row, module=module, source_file=path.name)
         if txn is None:
-            keys = ", ".join(
-                k for k in ("Transaction Date*", "Transaction Date *", "TRADE_DATE *") if k in row
-            )
             msg = (
                 f"{path.name} sheet {sheet!r} row {row_no}: "
-                f"could not parse transaction date (columns present: {keys or 'none'})"
+                f"could not parse transaction date; "
+                f"expected template {template_id} sheet {template_sheet!r}"
             )
             raise ValueError(msg)
+        if txn.row_hash in seen_in_file:
+            msg = (
+                f"{path.name} sheet {sheet!r} row {row_no}: duplicate data row "
+                f"(hash {txn.row_hash[:12]}); duplicate rows are not dropped silently. "
+                f"Expected template {template_id} sheet {template_sheet!r}"
+            )
+            raise ValueError(msg)
+        seen_in_file.add(txn.row_hash)
         txns.append(txn)
     if not txns:
         msg = f"{path.name}: no data rows after header on sheet {sheet!r}"
@@ -112,6 +125,7 @@ def import_snapshot_from_dir(
     files_meta: list[AvSnapshotFile] = []
     seen_hashes: set[str] = set()
     entity_names: set[str] = set()
+    duplicates_skipped = 0
 
     for src in xlsx_files:
         dest = dest_dir / src.name
@@ -120,6 +134,7 @@ def import_snapshot_from_dir(
         unique: list[AvTransaction] = []
         for txn in txns:
             if txn.row_hash in seen_hashes:
+                duplicates_skipped += 1
                 continue
             seen_hashes.add(txn.row_hash)
             unique.append(txn)
@@ -153,4 +168,5 @@ def import_snapshot_from_dir(
         last_posted_date=last_posted,
         files=files_meta,
         transactions=all_txns,
+        duplicate_rows_skipped=duplicates_skipped,
     )

@@ -13,7 +13,10 @@ def test_unknown_layout_names_closest_reader() -> None:
     ws = wb.active
     ws.title = "Sheet1"
     ws.append(["Description", "Account Number", "Symbol", "Quantity"])
-    with pytest.raises(ValueError, match="Closest layout"):
+    with pytest.raises(ValueError) as exc:
         resolve_reader(wb)
-    with pytest.raises(ValueError, match="missing header columns"):
-        resolve_reader(wb)
+    message = str(exc.value)
+    assert "Closest layout" in message
+    assert "Holdings grid" in message
+    assert "missing header columns" in message
+    assert "market value (issue)" in message

@@ -126,6 +126,8 @@ def row_to_av_transaction(
         notes = _str(row.get("Notes"))
 
     if amount is None:
+        # Optional amount cells may be blank. Required amounts and unparseable
+        # decimals are rejected by validate_row_cells before import reaches here.
         amount = Decimal("0")
 
     hash_payload = {

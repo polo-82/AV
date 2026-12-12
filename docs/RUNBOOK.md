@@ -56,7 +56,9 @@ Default output directory: `runs/<client>/av_exports`.
 3. **export_rows** — row counts per AV template slug.
 4. **unmatched_securities** — when `--golden-dir` is set.
 5. **golden_inconsistent** — when documented in your repo and golden dir is provided.
-6. **low_ocr** — source refs flagged for weak OCR confidence.
+6. **low_ocr** — source refs flagged for weak OCR confidence. The same heading is in `review.md`.
+7. **Cash tie-out table** — `difference` is the raw rollforward gap and `unexplained` is what remains after a named explainer. The gap is not rewritten to zero.
+8. **Warnings** — aggregate cash residuals and other review warnings. Summary counts match the rows in `review.csv`. A missing section for a row that was recorded is an error, not a silent omit.
 
 ## Tests
 

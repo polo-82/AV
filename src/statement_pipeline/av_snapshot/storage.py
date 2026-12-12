@@ -75,6 +75,11 @@ def snapshot_status_lines(snapshot: AvSnapshot) -> list[str]:
         f"entity_primary={snapshot.entity!r}",
         f"transactions={len(snapshot.transactions)} files={len(snapshot.files)}",
     ]
+    if snapshot.duplicate_rows_skipped:
+        lines.append(
+            f"duplicate_rows_skipped={snapshot.duplicate_rows_skipped} "
+            "(identical rows collapsed across files; not plugged into totals)"
+        )
     if len(ents) > 1:
         lines.append(f"  entity_names: {', '.join(ents)}")
     counts: dict[str, int] = {}

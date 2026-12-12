@@ -20,11 +20,20 @@ class MissingRowRef:
 
 
 def attribute_residual_missing_rows(
-    _st: Statement,
-    _client: ClientConfig,
+    statement: Statement,
+    client: ClientConfig,
     *,
     account_suffix: str,
     month: str,
+    residual: Decimal | None = None,
+    tolerance: Decimal | None = None,
     use_cache: bool = False,
-) -> list[MissingRowRef]:
-    return []
+) -> tuple[list[MissingRowRef], str] | None:
+    """Explain a residual from missing golden rows, or return None.
+
+    The public snapshot has no golden workbook to attribute against, so this
+    returns None. Callers must leave the residual unchanged — an explanation is
+    text beside the number, never a plug.
+    """
+    del statement, client, account_suffix, month, residual, tolerance, use_cache
+    return None

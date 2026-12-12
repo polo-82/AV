@@ -62,6 +62,7 @@ class AvSnapshot(BaseModel):
     last_posted_date: dict[str, date]
     files: list[AvSnapshotFile]
     transactions: list[AvTransaction]
+    duplicate_rows_skipped: int = 0
     module: Literal["av_snapshot"] = "av_snapshot"
     version: Literal[1] = 1
 

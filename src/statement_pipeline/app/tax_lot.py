@@ -21,14 +21,17 @@ class TaxLotTieOut:
     lots_market_value_sum: Decimal
     source_reported_total_mv: Decimal | None
     residual: Decimal | None
+    source_total_missing: bool = False
 
 
 def compute_tax_lot_tieout(statement: Statement) -> TaxLotTieOut:
     report = build_tax_lot_tieout(statement)
+    missing = any(line.expected == "MISSING" for line in report.lines)
     return TaxLotTieOut(
         report.lots_market_value_sum,
         report.source_reported_total_mv,
         report.worst_residual,
+        missing,
     )
 
 
@@ -39,9 +42,15 @@ def _append_tie_out_sheet(path: Path, statement: Statement) -> None:
         del wb["Tie-Out"]
     ws = wb.create_sheet("Tie-Out")
     ws.append(["Metric", "Actual", "Expected", "Residual"])
+    missing_expected = False
     for line in report.lines:
-        ws.append([line.metric, line.actual, line.expected, str(line.residual)])
-    if report.worst_residual > Decimal("0.01"):
+        if line.expected == "MISSING":
+            missing_expected = True
+            residual_cell = "not plugged"
+        else:
+            residual_cell = str(line.residual)
+        ws.append([line.metric, line.actual, line.expected, residual_cell])
+    if report.worst_residual > Decimal("0.01") or missing_expected:
         ws.append(
             [
                 "Note",
