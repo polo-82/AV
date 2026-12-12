@@ -9,7 +9,7 @@ from typing import Any
 
 from statement_pipeline.models import Statement
 from statement_pipeline.pipeline.config import PipelineConfig
-from statement_pipeline.templates.mapping import map_sheet_rows
+from statement_pipeline.templates.mapping import audit_mapped_sheet, map_sheet_rows
 from statement_pipeline.templates.registry import load_template
 from statement_pipeline.templates.writer import write_xlsx
 
@@ -42,7 +42,9 @@ def export_merged_workbook(
     issues: list[str] = []
     for st in statements:
         try:
-            merged.extend(map_sheet_rows(st, template, sheet))
+            mapped = map_sheet_rows(st, template, sheet)
+            issues.extend(audit_mapped_sheet(st, template, sheet, mapped))
+            merged.extend(mapped)
         except Exception as exc:
             issues.append(f"{st.source_file} [{slug}]: {exc}")
     merged = sort_rows(merged, headers)

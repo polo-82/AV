@@ -51,6 +51,24 @@ def _signed_cash_activity(st: Statement) -> Decimal:
     return net
 
 
+def cash_summary_rollforward(
+    st: Statement,
+) -> tuple[Decimal, Decimal, Decimal, Decimal] | None:
+    """Return opening, closing, signed activity, and closing − (opening + activity).
+
+    Zero is a reported balance. Missing opening or closing returns None so the
+    caller cannot treat a gap as a residual of zero.
+    """
+    totals = st.reported_totals.txn_type_totals
+    opening = totals.get("cash_summary_opening")
+    closing = totals.get("cash_summary_closing")
+    if opening is None or closing is None:
+        return None
+    activity = _signed_cash_activity(st)
+    residual = (closing - (opening + activity)).quantize(Decimal("0.01"))
+    return opening, closing, activity, residual
+
+
 def _he_signed_activity(st: Statement) -> Decimal:
     net = Decimal("0")
     for txn in st.pages.txns:
@@ -138,11 +156,14 @@ def classify_pershing_cash_tie_out(
     if not components:
         return None
     tol = client.review.tie_out.tolerance if client.review else Decimal("0.01")
-    totals = st.reported_totals.txn_type_totals
-    co = totals.get("cash_summary_opening")
-    cc = totals.get("cash_summary_closing")
-    activity = _signed_cash_activity(st)
-    difference = (cc - (co + activity)).quantize(Decimal("0.01")) if co and cc else Decimal("0")
+    rolled = cash_summary_rollforward(st)
+    if rolled is None:
+        co = None
+        cc = None
+        activity = _signed_cash_activity(st)
+        difference = Decimal("0")
+    else:
+        co, cc, activity, difference = rolled
     worst = max(components, key=lambda c: abs(c.unexplained_residual))
     status = "fail" if any(c.status == "fail" for c in components) else "info"
     if all(abs(c.unexplained_residual) <= tol for c in components):

@@ -35,8 +35,9 @@ uv run statement-pipeline report av-reconcile --client <id> --out reports/av_rec
 On import, each workbook must:
 
 1. Match a module via filename pattern or single-sheet name (`bc`, `de`, `he`, `mf`, `pms`).
-2. Include all **required** columns for that module’s published template (`templates/av/...`).
-3. Parse a transaction date on every non-empty data row.
+2. Include all **required** columns for that module’s published template (`templates/av/...`), with a non-empty value in each required cell.
+3. Parse a transaction date on every non-empty data row, and parse every decimal cell. A value that does not parse is an error; it is not stored as zero.
+4. Reject a second identical data row in the same file. The same row in another file is counted on `duplicate_rows_skipped` and is not imported twice.
 
 Errors name the **file**, **sheet**, and **expected template** — rows without dates are not skipped silently.
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date as Date
+from datetime import datetime
 from decimal import Decimal
 from enum import Enum
 from typing import Any
@@ -216,29 +217,54 @@ def _filter_matches(filter_spec: SheetFilter, ctx: MappingContext) -> bool:
     return actual in filter_spec.in_values
 
 
+def _all_source_rows(statement: Statement, sheet: SheetDef) -> list[RowModel]:
+    if sheet.row_source == RowSource.TXNS:
+        return list(statement.pages.txns)
+    if sheet.row_source == RowSource.HOLDINGS:
+        return list(statement.pages.holdings)
+    if sheet.row_source == RowSource.TAX_LOTS:
+        return list(statement.pages.tax_lots)
+    if sheet.row_source == RowSource.TAX_LOT_DETAILS:
+        return list(statement.pages.tax_lot_details)
+    return list(statement.pages.fund_flows)
+
+
+def partition_source_rows(
+    statement: Statement,
+    sheet: SheetDef,
+    template: TemplateDef,
+) -> tuple[list[RowModel], list[RowModel]]:
+    """Return (rows kept by the sheet filter, rows excluded by routing)."""
+    rows = _all_source_rows(statement, sheet)
+    if sheet.filter is None:
+        return rows, []
+    kept: list[RowModel] = []
+    filtered: list[RowModel] = []
+    for row in rows:
+        ctx = MappingContext(statement, row, template)
+        if _filter_matches(sheet.filter, ctx):
+            kept.append(row)
+        else:
+            filtered.append(row)
+    return kept, filtered
+
+
 def iter_source_rows(
     statement: Statement,
     sheet: SheetDef,
     template: TemplateDef,
 ) -> list[RowModel]:
-    if sheet.row_source == RowSource.TXNS:
-        rows: list[RowModel] = list(statement.pages.txns)
-    elif sheet.row_source == RowSource.HOLDINGS:
-        rows = list(statement.pages.holdings)
-    elif sheet.row_source == RowSource.TAX_LOTS:
-        rows = list(statement.pages.tax_lots)
-    elif sheet.row_source == RowSource.TAX_LOT_DETAILS:
-        rows = list(statement.pages.tax_lot_details)
-    else:
-        rows = list(statement.pages.fund_flows)
-    if sheet.filter is None:
-        return rows
-    kept: list[RowModel] = []
-    for row in rows:
-        ctx = MappingContext(statement, row, template)
-        if _filter_matches(sheet.filter, ctx):
-            kept.append(row)
+    kept, _filtered = partition_source_rows(statement, sheet, template)
     return kept
+
+
+def _row_source_ref(row: RowModel) -> SourceRef:
+    ref = getattr(row, "source_ref", None)
+    if isinstance(ref, SourceRef):
+        return ref
+    line = getattr(row, "source_row", None)
+    line_index = line if isinstance(line, int) else None
+    return SourceRef(page=1, line_index=line_index, snippet="mapping")
 
 
 def coerce_column_value(
@@ -311,6 +337,18 @@ def _map_single_row(
     items = evaluate_rule(rule.items, ctx)
     if not isinstance(items, list):
         raise MappingError("split items rule must resolve to a list")
+    if len(items) == 0:
+        ctx.statement.pages.issues.append(
+            ExtractionIssue(
+                code="mapping_row_dropped",
+                message=(
+                    f"sheet {sheet.name}: split mapping produced no output rows; "
+                    "the source row was not exported and was not replaced"
+                ),
+                source_ref=_row_source_ref(ctx.row),
+            )
+        )
+        return []
     rows: list[dict[str, str | Decimal | Date | None]] = []
     for item in items:
         child = ctx.with_split_item(str(item))
@@ -358,6 +396,78 @@ def count_mapping_coverage(template: TemplateDef) -> MappingCoverage:
                 mapped += 1
     total = mapped + todo
     return MappingCoverage(mapped=mapped, todo=todo, total=total)
+
+
+def _date_value_ok(col: ColumnDef, raw: object) -> bool:
+    if isinstance(raw, datetime):
+        return True
+    if isinstance(raw, Date):
+        return True
+    text = str(raw)
+    if col.format:
+        try:
+            datetime.strptime(text, col.format)
+        except ValueError:
+            return False
+        return True
+    try:
+        Date.fromisoformat(text)
+    except ValueError:
+        return False
+    return True
+
+
+def _mapped_value_problem(col: ColumnDef, raw: object) -> str | None:
+    empty = raw is None or (isinstance(raw, str) and raw.strip() == "")
+    if empty:
+        if col.required:
+            return f"required column {col.name!r} is empty"
+        return None
+    if col.type == ColumnType.DECIMAL and not isinstance(raw, Decimal):
+        return f"column {col.name!r} expected a decimal, got {type(raw).__name__}"
+    if col.type == ColumnType.DATE and not _date_value_ok(col, raw):
+        return f"column {col.name!r} value {raw!r} is not a valid date"
+    if col.type == ColumnType.ENUM and col.allowed_values and str(raw) not in col.allowed_values:
+        return f"column {col.name!r} value {raw!r} is not an allowed value"
+    return None
+
+
+def audit_mapped_sheet(
+    statement: Statement,
+    template: TemplateDef,
+    sheet: SheetDef,
+    exported: list[dict[str, str | Decimal | Date | None]],
+) -> list[str]:
+    """Report mapping problems without changing which rows are exported.
+
+    Rows excluded by the sheet filter follow the template route and are not
+    drops. A row that matched the filter but produced no output, or an exported
+    cell that breaks the column contract, is reported and left in place.
+    """
+    issues: list[str] = []
+    matched, _filtered = partition_source_rows(statement, sheet, template)
+    if len(exported) < len(matched):
+        dropped = len(matched) - len(exported)
+        issues.append(
+            f"{statement.source_file} [{template.id} sheet {sheet.name}]: "
+            f"{dropped} source row(s) matched the template filter but were not exported"
+        )
+    for index, row in enumerate(exported, start=1):
+        missing = [col.name for col in sheet.columns if col.name not in row]
+        if missing:
+            names = ", ".join(missing)
+            issues.append(
+                f"{statement.source_file} [{template.id} sheet {sheet.name}] "
+                f"export row {index}: missing columns {names}"
+            )
+        for col in sheet.columns:
+            problem = _mapped_value_problem(col, row.get(col.name))
+            if problem:
+                issues.append(
+                    f"{statement.source_file} [{template.id} sheet {sheet.name}] "
+                    f"export row {index}: {problem}"
+                )
+    return issues
 
 
 def map_statement(

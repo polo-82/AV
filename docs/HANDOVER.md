@@ -37,7 +37,7 @@ uv run pytest -q -m "not slow"   # public fast suite
 ## Verified state (generic)
 
 - On the **private source repo (link held by LKH):** monthly Pershing cash tie-outs at **0.00** residual on the configured client set; full **slow** pytest suite **152 passed / 0 failed** (client PDFs, goldens, real tax-lot samples).
-- **This public repo:** fast suite **27 passed / 6 skipped** (`pytest -m "not slow"`); fictional fixtures only.
+- **This public repo:** fast suite **48 passed / 6 skipped** (`pytest -m "not slow"`); fictional fixtures only.
 - Tax-lot samples on the private set **tie** (lot MV sums vs source totals).
 - **Partly sold lots:** cost basis = market value − unrealized G/L (readers preserve custodian semantics into canonical lots).
 

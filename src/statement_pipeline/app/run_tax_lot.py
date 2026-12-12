@@ -74,6 +74,10 @@ def run_tax_lot(request: TaxLotRunRequest) -> TaxLotRunResult:
     artifacts["tax_lot_master.xlsx"] = master_path
     if tie and tie.residual is not None and abs(tie.residual) > Decimal("0.01"):
         warnings.append(f"Tax-lot MV residual vs source total: {tie.residual}")
+    if tie and tie.source_total_missing:
+        warnings.append(
+            "Tax-lot tie-out expected total is missing; residual was not plugged to zero"
+        )
 
     zip_path = out_dir / "tax_lot_outputs.zip"
     write_zip(zip_path, artifacts)

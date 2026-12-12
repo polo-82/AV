@@ -10,7 +10,7 @@ import pytest
 from openpyxl import Workbook
 
 from statement_pipeline.av_snapshot.headers import validate_headers
-from statement_pipeline.av_snapshot.import_xlsx import import_workbook
+from statement_pipeline.av_snapshot.import_xlsx import import_snapshot_from_dir, import_workbook
 from statement_pipeline.av_snapshot.models import AvModule, AvSnapshot, AvTransaction
 from statement_pipeline.av_snapshot.reconcile import (
     ReconcileClass,
@@ -18,6 +18,7 @@ from statement_pipeline.av_snapshot.reconcile import (
     classify_pipeline_row,
 )
 from statement_pipeline.av_snapshot.row_map import row_to_av_transaction
+from statement_pipeline.av_snapshot.storage import snapshot_status_lines
 
 
 @pytest.fixture()
@@ -153,6 +154,112 @@ def test_classify_golden_in_live_av() -> None:
         "transaction_type": "Contribution",
     }
     assert classify_missing_row(row, snapshot=snap) == ReconcileClass.GOLDEN_IN_LIVE_AV
+
+
+def _bc_workbook(path: Path, rows: list[list[object]]) -> None:
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "bc"
+    ws.append(
+        [
+            "Entity *",
+            "Account Name *",
+            "Account Number *",
+            "Type *",
+            "Transaction Date*",
+            "Ledger Account Name*",
+            "Amount *",
+            "Notes",
+        ]
+    )
+    for row in rows:
+        ws.append(row)
+    wb.save(path)
+
+
+def _bc_values(**overrides: object) -> list[object]:
+    values: list[object] = [
+        "Entity",
+        "JPM Checking",
+        "xxxx1001",
+        "Deposit",
+        "15-Jan-2026",
+        "Suspense",
+        100.0,
+        "",
+    ]
+    for key, value in overrides.items():
+        values[int(key)] = value
+    return values
+
+
+def test_blank_required_amount_is_not_imported_as_zero(tmp_path: Path) -> None:
+    path = tmp_path / "blank_amount.xlsx"
+    _bc_workbook(path, [_bc_values(**{"6": None})])
+    with pytest.raises(ValueError, match="Amount \\*") as exc:
+        import_workbook(path)
+    message = str(exc.value)
+    assert "blank_amount.xlsx" in message
+    assert "sheet 'bc'" in message
+    assert "av_bank_cash_ledger" in message
+    assert "empty" in message
+
+
+def test_unparseable_amount_is_not_stored_as_zero(tmp_path: Path) -> None:
+    path = tmp_path / "bad_amount.xlsx"
+    _bc_workbook(path, [_bc_values(**{"6": "n/a"})])
+    with pytest.raises(ValueError, match="not a decimal") as exc:
+        import_workbook(path)
+    assert "av_bank_cash_ledger" in str(exc.value)
+    assert "row 2" in str(exc.value)
+
+
+def test_unparseable_date_names_template(tmp_path: Path) -> None:
+    path = tmp_path / "bad_date.xlsx"
+    _bc_workbook(path, [_bc_values(**{"4": "not-a-date"})])
+    with pytest.raises(ValueError, match="could not parse date") as exc:
+        import_workbook(path)
+    message = str(exc.value)
+    assert "bad_date.xlsx" in message
+    assert "sheet 'bc'" in message
+    assert "av_bank_cash_ledger" in message
+
+
+def test_missing_required_column_names_template(tmp_path: Path) -> None:
+    path = tmp_path / "missing_amount.xlsx"
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "bc"
+    ws.append(["Entity *", "Account Name *", "Account Number *", "Type *", "Transaction Date*"])
+    ws.append(["Entity", "Checking", "xxxx1001", "Deposit", "15-Jan-2026"])
+    wb.save(path)
+    with pytest.raises(ValueError, match="missing required columns") as exc:
+        import_workbook(path)
+    message = str(exc.value)
+    assert "Amount *" in message
+    assert "av_bank_cash_ledger" in message
+    assert "sheet 'bc'" in message
+
+
+def test_duplicate_rows_in_one_file_are_not_dropped(tmp_path: Path) -> None:
+    path = tmp_path / "dup.xlsx"
+    row = _bc_values()
+    _bc_workbook(path, [row, row])
+    with pytest.raises(ValueError, match="duplicate data row") as exc:
+        import_workbook(path)
+    assert "not dropped silently" in str(exc.value)
+
+
+def test_cross_file_duplicates_are_counted(tmp_path: Path) -> None:
+    source = tmp_path / "src"
+    source.mkdir()
+    row = _bc_values()
+    _bc_workbook(source / "a_BankCash.xlsx", [row])
+    _bc_workbook(source / "b_BankCash.xlsx", [row])
+    snapshot = import_snapshot_from_dir("demo_client", source, tmp_path / "dest")
+    assert len(snapshot.transactions) == 1
+    assert snapshot.duplicate_rows_skipped == 1
+    assert "duplicate_rows_skipped=1" in "\n".join(snapshot_status_lines(snapshot))
 
 
 def test_unknown_headers_fail() -> None:

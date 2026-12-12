@@ -63,7 +63,9 @@ def build_audit_markdown(
                     f"{c.unexplained_residual} ({status}) — {c.detail}"
                 )
         except Exception as exc:
-            lines.append(f"- (tie-out skipped: {exc})")
+            lines.append(
+                f"- **FAIL** component tie-out raised {type(exc).__name__}: {exc}"
+            )
         lines.extend(["", "## Cash tie-out"])
         cash = classify_pershing_cash_tie_out(statement, client)
         if cash is not None:
@@ -102,6 +104,8 @@ def write_audit_artifacts(
             for i in statement.pages.issues
         ],
         "review_warn_count": sum(1 for r in review.rows if r.status == "warn"),
+        "review_fail_count": sum(1 for r in review.rows if r.status == "fail"),
+        "review_error_count": len(review.errors),
     }
     json_path = out_dir / "audit_summary.json"
     json_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
